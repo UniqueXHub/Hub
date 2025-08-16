@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minimal Ocean Copy</title>
+  <style>
+    :root{
+      --bg: #0b1220;            /* deep navy */
+      --bg-2: #0e1b2e;          /* dark ocean */
+      --primary: #1b6ca8;       /* ocean blue */
+      --primary-2:#0ea5e9;      /* bright cyan accent */
+      --text: #e6eef6;          /* near-white */
+      --muted: #8aa4bf;         /* soft slate */
+      --ring: rgba(14,165,233,.35);
+      --card: #0d1526;
+      --shadow: 0 10px 30px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.03) inset;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 70% 10%, rgba(14,165,233,.10), transparent),
+                  linear-gradient(160deg, var(--bg), var(--bg-2));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrap{
+      width: min(800px, 95vw);
+      display: grid;
+      gap: 16px;
+      animation: fade .6s ease both;
+    }
+    @keyframes fade {from{opacity:0; transform: translateY(6px)} to{opacity:1; transform:none}}
+
+    .title{
+      font-weight: 700;
+      letter-spacing: .2px;
+      font-size: clamp(22px, 2.5vw, 28px);
+      color: var(--text);
+      display:flex; align-items:center; gap:10px;
+    }
+    .title .pill{
+      font-size: 12px; font-weight:600; color: var(--primary-2);
+      border: 1px solid rgba(14,165,233,.35);
+      padding: 2px 8px; border-radius: 999px; opacity:.9;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00)), var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 12px 12px 0 12px;
+      gap: 8px;
+    }
+
+    .tabs{
+      display:flex; gap:8px; padding-left:6px; align-items:center;
+    }
+    .dot{ width:10px; height:10px; border-radius:50%; opacity:.6 }
+    .dot.red{ background:#ef4444 }
+    .dot.yellow{ background:#f59e0b }
+    .dot.green{ background:#22c55e }
+
+    .copy-btn{
+      appearance: none; border: 0; cursor: pointer;
+      font-size: 12px; font-weight: 600; letter-spacing:.2px;
+      color: var(--text);
+      background: rgba(14,165,233,.12);
+      border: 1px solid rgba(14,165,233,.35);
+      padding: 6px 10px; border-radius: 10px;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+    .copy-btn:hover{ background: rgba(14,165,233,.18) }
+    .copy-btn:active{ transform: translateY(1px) }
+    .copy-btn:focus{ outline: none; box-shadow: 0 0 0 3px var(--ring) }
+
+    .card-body{ padding: 12px; }
+
+    .window{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 14px; line-height: 1.6;
+      color: var(--text);
+      background: #0a1324;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      min-height: 140px;
+      white-space: pre-wrap;
+      user-select: none;
+      pointer-events: none;
+    }
+    .muted{ color: var(--muted) }
+
+    .hint{
+      font-size: 12px; color: var(--muted);
+      padding: 0 6px 10px 6px;
+    }
+
+    .toast{
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: rgba(14,165,233,.14);
+      border: 1px solid rgba(14,165,233,.35);
+      color: var(--text);
+      padding: 10px 14px; border-radius: 10px;
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{ opacity: 1; transform: translate(-50%, -4px) }
+  </style>
+</head>
+<body>
+  <main class="wrap" role="main">
+    <h1 class="title">UniqueXHub<span class="pill">Support all executor</span></h1>
+
+    <section class="card" aria-label="Copy window">
+      <div class="card-header">
+        <div class="tabs" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <button class="copy-btn" id="copyBtn" aria-label="คัดลอกข้อความ" title="คัดลอก">copy</button>
+      </div>
+      <div class="hint">Get script here</div>
+      <div class="card-body">
+        <div class="window" id="copySource">
+loadstring(game:HttpGet("https://raw.githubusercontent.com/UniqueXHub/lavaccaa/refs/heads/main/satunosunita"))()
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">คัดลอกแล้ว ✓</div>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const source  = document.getElementById('copySource');
+    const toast   = document.getElementById('toast');
+
+    async function copyText(text){
+      if (navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try{ document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+      }
+    }
+
+    function showToast(){
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      const text = source.innerText.trim();
+      try{
+        await copyText(text);
+        showToast();
+      }catch(e){
+        alert('คัดลอกไม่สำเร็จ: ' + e.message);
+      }
+    });
+  </script>
+</body>
+</html>
